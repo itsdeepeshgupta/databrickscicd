@@ -118,7 +118,7 @@ jobs:
 
     - name: Run Pytest
       run: |
-        uv run pytest tests/
+        uv run pytest src/test
 
     #################################################
     # STAGE 12 - VALIDATE DATABRICKS BUNDLE
