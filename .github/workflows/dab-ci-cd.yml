@@ -1,0 +1,135 @@
+name: Databricks DAB CI/CD
+
+on:
+
+  push:
+    branches:
+      - main
+
+  pull_request:
+    branches:
+      - main
+
+jobs:
+
+  databricks-dab-deployment:
+
+    runs-on: ubuntu-latest
+
+    env:
+
+      #################################################
+      # DATABRICKS AUTHENTICATION
+      #################################################
+
+      DATABRICKS_HOST: "https://adb-7405614280237009.9.azuredatabricks.net"
+
+      DATABRICKS_CLIENT_ID: "246cfd43-77c5-4c63-8f77-d6a19a3876ec"
+
+      DATABRICKS_CLIENT_SECRET: "EI58Q~nXSW2.mUL9-xxA94FtAkS-r-CtMvIn8bEZ"
+
+    steps:
+
+    #################################################
+    # STAGE 1 - CHECKOUT SOURCE CODE
+    #################################################
+
+    - name: Checkout Repository
+      uses: actions/checkout@v4
+
+    #################################################
+    # STAGE 2 - SETUP PYTHON
+    #################################################
+
+    - name: Setup Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.11"
+
+    #################################################
+    # STAGE 3 - INSTALL UV
+    #################################################
+
+    - name: Install UV
+      run: |
+        pip install uv
+
+    #################################################
+    # STAGE 4 - INSTALL BUILD TOOLS
+    #################################################
+
+    - name: Install setuptools and wheel
+      run: |
+        pip install setuptools wheel
+
+    #################################################
+    # STAGE 5 - INSTALL PROJECT DEPENDENCIES
+    #################################################
+
+    - name: Install Project Dependencies
+      run: |
+        uv sync
+
+    #################################################
+    # STAGE 6 - BUILD PYTHON WHEEL
+    #################################################
+
+    - name: Build Wheel Artifact
+      run: |
+        uv build --wheel
+
+    #################################################
+    # STAGE 7 - INSTALL DATABRICKS CLI
+    #################################################
+
+    - name: Install Databricks CLI
+      run: |
+        curl -fsSL https://raw.githubusercontent.com/databricks/setup-cli/main/install.sh | sh
+
+    #################################################
+    # STAGE 8 - VERIFY DATABRICKS CLI
+    #################################################
+
+    - name: Verify Databricks CLI
+      run: |
+        databricks version
+
+    #################################################
+    # STAGE 9 - VALIDATE AUTHENTICATION
+    #################################################
+
+    - name: Validate Databricks Authentication
+      run: |
+        databricks current-user me
+
+    #################################################
+    # STAGE 10 - RUN UNIT TESTS
+    #################################################
+
+    - name: Run Pytest
+      run: |
+        uv run pytest tests/
+
+    #################################################
+    # STAGE 11 - VALIDATE DATABRICKS BUNDLE
+    #################################################
+
+    - name: Validate DAB
+      run: |
+        databricks bundle validate --target dev
+
+    #################################################
+    # STAGE 12 - SHOW BUNDLE SUMMARY
+    #################################################
+
+    - name: Bundle Summary
+      run: |
+        databricks bundle summary --target dev
+
+    #################################################
+    # STAGE 13 - DEPLOY DATABRICKS ASSET BUNDLE
+    #################################################
+
+    - name: Deploy DAB to DEV
+      run: |
+        databricks bundle deploy --target dev
