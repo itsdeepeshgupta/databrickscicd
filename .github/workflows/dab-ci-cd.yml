@@ -24,7 +24,7 @@ jobs:
 
       DATABRICKS_HOST: "https://adb-7405614280237009.9.azuredatabricks.net"
 
-      DATABRICKS_CLIENT_ID: "246cfd43-77c5-4c63-8f77-d6a19a3876ec"
+      ARM_CLIENT_ID: "246cfd43-77c5-4c63-8f77-d6a19a3876ec"
 
       ARM_CLIENT_SECRET: "EI58Q~nXSW2.mUL9-xxA94FtAkS-r-CtMvIn8bEZ"
 
