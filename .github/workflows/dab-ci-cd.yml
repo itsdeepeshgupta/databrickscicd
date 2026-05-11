@@ -28,6 +28,8 @@ jobs:
 
       DATABRICKS_CLIENT_SECRET: "EI58Q~nXSW2.mUL9-xxA94FtAkS-r-CtMvIn8bEZ"
 
+      ARM_TENANT_ID: "e4e34038-ea1f-4882-b6e8-ccd776459ca0"
+
     steps:
 
     #################################################
@@ -95,7 +97,7 @@ jobs:
         databricks version
 
     #################################################
-    # STAGE 9 - VALIDATE AUTHENTICATION
+    # STAGE 9 - VALIDATE DATABRICKS AUTHENTICATION
     #################################################
 
     - name: Validate Databricks Authentication
@@ -103,7 +105,15 @@ jobs:
         databricks current-user me
 
     #################################################
-    # STAGE 10 - RUN UNIT TESTS
+    # STAGE 10 - VALIDATE WORKSPACE CONNECTIVITY
+    #################################################
+
+    - name: Validate Workspace Connectivity
+      run: |
+        databricks workspace list /
+
+    #################################################
+    # STAGE 11 - RUN UNIT TESTS
     #################################################
 
     - name: Run Pytest
@@ -111,7 +121,7 @@ jobs:
         uv run pytest tests/
 
     #################################################
-    # STAGE 11 - VALIDATE DATABRICKS BUNDLE
+    # STAGE 12 - VALIDATE DATABRICKS BUNDLE
     #################################################
 
     - name: Validate DAB
@@ -119,7 +129,7 @@ jobs:
         databricks bundle validate --target dev
 
     #################################################
-    # STAGE 12 - SHOW BUNDLE SUMMARY
+    # STAGE 13 - SHOW BUNDLE SUMMARY
     #################################################
 
     - name: Bundle Summary
@@ -127,7 +137,7 @@ jobs:
         databricks bundle summary --target dev
 
     #################################################
-    # STAGE 13 - DEPLOY DATABRICKS ASSET BUNDLE
+    # STAGE 14 - DEPLOY DATABRICKS ASSET BUNDLE
     #################################################
 
     - name: Deploy DAB to DEV
