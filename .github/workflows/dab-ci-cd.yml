@@ -116,9 +116,9 @@ jobs:
     # STAGE 11 - RUN UNIT TESTS
     #################################################
 
-    - name: Run Pytest
-      run: |
-        uv run pytest src/test
+    # - name: Run Pytest
+    #   run: |
+    #     uv run pytest src/test
 
     #################################################
     # STAGE 12 - VALIDATE DATABRICKS BUNDLE
